@@ -5,8 +5,8 @@
 //   <script src="supabase-integration.js"></script>
 // =====================================================
 
-const SUPABASE_URL      = 'https://YOUR-PROJECT-ID.supabase.co'; // Dashboard > Settings > API
-const SUPABASE_ANON_KEY = 'YOUR-ANON-PUBLIC-KEY';                // anon key ONLY, never service_role
+const SUPABASE_URL      = 'https://razbfeshgolntkdsmbbv.supabase.co'; // Dashboard > Settings > API
+const SUPABASE_ANON_KEY = 'sb_publishable_gdfPO4-zFXIcYBKmd0zmug_lbeKlBDR';                // anon key ONLY, never service_role
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
