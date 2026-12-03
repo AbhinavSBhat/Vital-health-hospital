@@ -27,6 +27,21 @@ import {
   settleInvoice,
   toggleUserStatus,
 } from './lib/hospitalStore';
+import {
+  logInWithSupabase,
+  logOutWithSupabase,
+  signUpWithSupabase,
+} from './lib/supabaseClient';
+import {
+  loadHospitalDBFromSupabase,
+  resetHospitalDBInSupabase,
+  syncAppointmentToSupabase,
+  syncAuditEntryToSupabase,
+  syncInvoiceToSupabase,
+  syncPatientRegistrationToSupabase,
+  syncPrescriptionToSupabase,
+  syncUserStatusToSupabase,
+} from './lib/supabaseStore';
 import { LandingPage } from './components/LandingPage';
 import { AuthModal } from './components/AuthModal';
 import { PortalShell } from './components/PortalShell';
@@ -85,6 +100,18 @@ export default function App() {
     }
   }, [dark]);
 
+  useEffect(() => {
+    let active = true;
+    void loadHospitalDBFromSupabase().then((remoteDb) => {
+      if (active && remoteDb) {
+        setDb(remoteDb);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const updateDb = (next: HospitalDB) => {
     setDb(next);
     saveDatabase(next);
@@ -118,9 +145,13 @@ export default function App() {
   ): string | null => {
     const res = authenticateUser(db, identifier, password, role);
     updateDb(res.db);
+    if (res.db.log[0]) {
+      void syncAuditEntryToSupabase(res.db.log[0]);
+    }
     if (res.error || !res.user) {
       return res.error || 'Unable to sign in.';
     }
+    void logInWithSupabase(identifier.trim(), password);
     persistMe(res.user);
     setTab('home');
     setAuthModal((prev) => ({ ...prev, open: false }));
@@ -132,7 +163,11 @@ export default function App() {
     if (me) {
       const next = appendAudit(db, 'LOGOUT', 'Signed out.', me.role, me.name);
       updateDb(next);
+      if (next.log[0]) {
+        void syncAuditEntryToSupabase(next.log[0]);
+      }
     }
+    void logOutWithSupabase();
     persistMe(null);
     setTab('home');
     pushToast('Signed out.');
@@ -144,6 +179,22 @@ export default function App() {
     const { db: nextDb, result } = registerPatientSelf(db, input);
     if (result.ok && result.patient) {
       updateDb(nextDb);
+      const createdUser = nextDb.users.find((u) => u.pid === result.patient?.pid);
+      if (createdUser) {
+        void syncPatientRegistrationToSupabase({
+          patient: result.patient,
+          user: createdUser,
+          audit: nextDb.log[0],
+        });
+      }
+      if (input.password) {
+        void signUpWithSupabase({
+          email: result.patient.email,
+          password: input.password,
+          fullName: result.patient.name,
+          phone: result.patient.phone,
+        });
+      }
       pushToast(`Registered ${result.patient.pid} (${result.patient.name}).`);
     } else if (result.errorMessage) {
       pushToast(result.errorMessage, true);
@@ -157,8 +208,19 @@ export default function App() {
     const { db: nextDb, result } = registerPatientByStaff(db, me, input);
     updateDb(nextDb);
     if (result.ok && result.patient) {
+      const createdUser = nextDb.users.find((u) => u.pid === result.patient?.pid);
+      if (createdUser) {
+        void syncPatientRegistrationToSupabase({
+          patient: result.patient,
+          user: createdUser,
+          audit: nextDb.log[0],
+        });
+      }
       pushToast(`Registered ${result.patient.pid}.`);
     } else if (result.errorMessage) {
+      if (nextDb.log[0] && nextDb !== db) {
+        void syncAuditEntryToSupabase(nextDb.log[0]);
+      }
       pushToast(result.errorMessage, true);
     }
     return result;
@@ -184,6 +246,17 @@ export default function App() {
       return false;
     }
     updateDb(res.db);
+    void syncAppointmentToSupabase({
+      appointment: res.appointment,
+      audit: res.db.log[0],
+    }).then(({ conflict }) => {
+      if (conflict) {
+        pushToast('That slot was just taken. Pick another time.', true);
+        void loadHospitalDBFromSupabase().then((remoteDb) => {
+          if (remoteDb) setDb(remoteDb);
+        });
+      }
+    });
     pushToast(
       `Booked ${res.appointment.id} for ${params.date} at ${params.slot}.`
     );
@@ -198,6 +271,13 @@ export default function App() {
       return;
     }
     updateDb(res.db);
+    const updatedAppt = res.db.appts.find((a) => a.id === id);
+    if (updatedAppt) {
+      void syncAppointmentToSupabase({
+        appointment: updatedAppt,
+        audit: res.db.log[0],
+      });
+    }
     pushToast(`${id} cancelled.`);
   };
 
@@ -213,6 +293,11 @@ export default function App() {
       return false;
     }
     updateDb(res.db);
+    void syncPrescriptionToSupabase({
+      rx: res.rx,
+      appointmentId: params.aptId,
+      audit: res.db.log[0],
+    });
     pushToast(`Prescription ${res.rx.id} attached to the patient record.`);
     setTab('home');
     return true;
@@ -228,6 +313,10 @@ export default function App() {
       return false;
     }
     updateDb(res.db);
+    void syncInvoiceToSupabase({
+      invoice: res.invoice,
+      audit: res.db.log[0],
+    });
     pushToast(`Invoice ${res.invoice.id} created.`);
     return true;
   };
@@ -239,6 +328,10 @@ export default function App() {
       return;
     }
     updateDb(res.db);
+    void syncInvoiceToSupabase({
+      invoice: res.invoice,
+      audit: res.db.log[0],
+    });
     pushToast(`Payment received. Receipt ${res.invoice.rcpt}`);
   };
 
@@ -249,6 +342,14 @@ export default function App() {
       return;
     }
     updateDb(res.db);
+    const updatedUser = res.db.users.find((u) => u.id === userId);
+    if (updatedUser) {
+      void syncUserStatusToSupabase({
+        userId,
+        active: updatedUser.active,
+        audit: res.db.log[0],
+      });
+    }
   };
 
   const handleResetDemo = () => {
@@ -260,6 +361,7 @@ export default function App() {
       me?.name || 'Admin'
     );
     updateDb(baseline);
+    void resetHospitalDBInSupabase(baseline);
     pushToast('Baseline data restored.');
   };
 

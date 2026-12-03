@@ -251,7 +251,7 @@ export function AuthModal({
             </button>
 
             <p className="text-xs text-[#5b6678] dark:text-[#98a3b8]">
-              Hospital records are stored locally in this browser session.
+              Hospital records sync with your Vitalis Health backend database.
             </p>
           </form>
         )}
