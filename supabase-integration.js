@@ -5,9 +5,8 @@
 //   <script src="supabase-integration.js"></script>
 // =====================================================
 
-const SUPABASE_URL      = 'https://razbfeshgolntkdsmbbv.supabase.co'; // Dashboard > Settings > API
-const SUPABASE_ANON_KEY = 'sb_publishable_gdfPO4-zFXIcYBKmd0zmug_lbeKlBDR';                // anon key ONLY, never service_role
-
+const DEFAULT_SUPABASE_URL = 'https://eavaxvdrrfobxemuwoav.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_sm0mSP1M-ck92BKwhrierQ_Yu252L4S';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // ---------- Sign up (creates auth user + profile via DB trigger) ----------
