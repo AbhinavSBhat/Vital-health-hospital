@@ -4,9 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 
-const DEFAULT_SUPABASE_URL = 'https://razbfeshgolntkdsmbbv.supabase.co';
-const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_gdfPO4-zFXIcYBKmd0zmug_lbeKlBDR';
-
+const DEFAULT_SUPABASE_URL = 'https://eavaxvdrrfobxemuwoav.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_sm0mSP1M-ck92BKwhrierQ_Yu252L4S';
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
