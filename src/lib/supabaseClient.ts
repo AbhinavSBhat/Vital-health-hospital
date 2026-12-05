@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const DEFAULT_SUPABASE_URL = 'https://geifpwbcpcxnczrzfxgq.supabase.co/';
-const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_mK1QKAAgGl1o6akYsJ3D9A_2hrDMA1q';
+const DEFAULT_SUPABASE_URL = 'https://eavaxvdrrfobxemuwoav.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_sm0mSP1M-ck92BKwhrierQ_Yu252L4S';
 let clientPromise: Promise<SupabaseClient | null> | null = null;
 let cachedClient: SupabaseClient | null = null;
 
