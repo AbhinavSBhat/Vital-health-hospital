@@ -5,7 +5,7 @@
 //   <script src="supabase-integration.js"></script>
 // =====================================================
 
-const DEFAULT_SUPABASE_URL = 'https://geifpwbcpcxnczrzfxgq.supabase.co';
+const DEFAULT_SUPABASE_URL = 'https://geifpwbcpcxnczrzfxgq.supabase.co/rest/v1/';
 const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_mK1QKAAgGl1o6akYsJ3D9A_2hrDMA1q';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
